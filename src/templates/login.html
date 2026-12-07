@@ -31,7 +31,7 @@
         </div>
         <p class="login-desc">你已登录。会话会保存在本机，下次打开无需再次登录。</p>
         <div class="login-actions">
-          <a class="btn btn-outline" href="{{ base_path }}/">返回活动列表</a>
+          <a class="btn btn-outline" href="./">返回活动列表</a>
           <button id="github-logout" class="btn btn-outline" type="button">退出登录</button>
         </div>
       </div>
@@ -68,5 +68,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script type="module" src="{{ base_path }}/js/login.js"></script>
+<script type="module" src="/my-activity-hub/js/login.js"></script>
 {% endblock %}
