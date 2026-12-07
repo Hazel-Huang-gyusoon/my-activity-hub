@@ -509,7 +509,7 @@ def build_site():
     common_ctx = {
         "community": community,
         "years": years,
-        "base_path": ".",  # トップレベルページ用
+        "base_path": "/my-activity-hub",  # トップレベルページ用
     }
 
     # 1. トップページ
