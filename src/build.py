@@ -652,23 +652,30 @@ def build_site():
             **{k: v for k, v in common_ctx.items() if k != "base_path"},
         )
         (speaker_dir / "index.html").write_text(html, encoding="utf-8")
-
-    # 6. 404ページ
+		
+        # 6. 404ページ
     print("  📄 404.html")
     tpl = env.get_template("404.html")
     html = tpl.render(**common_ctx)
     (OUTPUT_DIR / "404.html").write_text(html, encoding="utf-8")
 
-    # アセットをコピー
+        # 7. ログインページ
+    print("  📄 login.html")
+    tpl = env.get_template("login.html")
+    html = tpl.render(**common_ctx)
+    (OUTPUT_DIR / "login.html").write_text(html, encoding="utf-8")
+
+  	
+        # アセットをコピー
     print("  📁 アセットをコピー中...")
     for subdir in ["css", "js", "images"]:
         src = ASSETS_DIR / subdir
-        dst = OUTPUT_DIR / subdir
-        if src.exists():
-            shutil.copytree(src, dst, dirs_exist_ok=True)
+    dst = OUTPUT_DIR / subdir
+    if src.exists():
+        shutil.copytree(src, dst, dirs_exist_ok=True)
 
-    print("✅ ビルド完了！")
-    print(f"  出力先: {OUTPUT_DIR}")
+print("✅ ビルド完了！")
+print(f"  出力先: {OUTPUT_DIR}")
 
 
 if __name__ == "__main__":
