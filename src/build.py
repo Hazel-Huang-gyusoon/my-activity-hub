@@ -640,7 +640,14 @@ def build_site(strict: bool = False):
         "categories": VALID_CATEGORIES,
         "regions": REGIONS,
         "budget_levels": BUDGET_LEVELS,
-        "visa_types": VISA_TYPES,  # トップレベルページ用
+        "visa_types": VISA_TYPES,
+        # 导航页是否显示，取决于对应数据是否存在
+        "has_speakers": len(speakers) > 0,
+        "has_challenge": any(
+            t.get("speaker", {}).get("id") == "easy2"
+            for e in events
+            for t in e.get("talks", [])
+        ),
     }
 
     # 1. トップページ

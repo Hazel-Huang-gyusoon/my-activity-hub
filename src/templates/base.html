@@ -48,12 +48,18 @@
       </a>
       <nav class="site-nav">
         <a href="{{ base_path }}/" class="nav-link {% block nav_home %}{% endblock %}">活动</a>
+        {% if has_speakers %}
         <a href="{{ base_path }}/speakers/" class="nav-link {% block nav_speakers %}{% endblock %}">讲者</a>
+        {% endif %}
+        {% if has_challenge %}
         <a href="{{ base_path }}/challenge/" class="nav-link {% block nav_challenge %}{% endblock %}">企划</a>
+        {% endif %}
         <a href="{{ base_path }}/about/" class="nav-link {% block nav_about %}{% endblock %}">About</a>
       </nav>
       <div class="header-actions">
+        {% if community.community_url %}
         <a href="{{ community.community_url }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">参加する</a>
+        {% endif %}
         {# 未登录时这是一条纯链接，禁用 JS 也能用；JS 加载后会替换成头像 #}
         <div id="auth-slot" class="auth-slot">
           <a href="{{ base_path }}/login.html" class="btn btn-outline btn-sm">登录</a>
