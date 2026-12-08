@@ -31,7 +31,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Build site
-        run: cd src && python build.py
+        run: cd src && python build.py --strict
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

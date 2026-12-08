@@ -39,6 +39,49 @@
       </div>
     </header>
 
+    {% if event.category or event.location or event.visa_requirement
+          or event.cost_estimate or event.duration or event.sponsor
+          or event.has_certificate is defined or event.is_online is defined %}
+    <section class="event-facts">
+      <h2 class="section-title">活动信息</h2>
+      <dl class="facts-grid">
+        {% if event.category %}
+        <div class="fact">
+          <dt>类型</dt>
+          <dd><span class="cat-badge" data-cat="{{ event.category }}">{{ event.category }}</span></dd>
+        </div>
+        {% endif %}
+        {% if event.location %}
+        <div class="fact"><dt>地点</dt><dd>{{ event.location }}</dd></div>
+        {% endif %}
+        {% if event.visa_requirement %}
+        <div class="fact"><dt>签证</dt><dd>{{ event.visa_requirement }}</dd></div>
+        {% endif %}
+        {% if event.cost_estimate %}
+        <div class="fact"><dt>预算</dt><dd>{{ event.cost_estimate }}</dd></div>
+        {% endif %}
+        {% if event.duration %}
+        <div class="fact"><dt>时长</dt><dd>{{ event.duration }}</dd></div>
+        {% endif %}
+        {% if event.is_online is defined %}
+        <div class="fact"><dt>线上</dt><dd>{{ '支持线上参与' if event.is_online else '需线下参加' }}</dd></div>
+        {% endif %}
+        {% if event.has_certificate is defined %}
+        <div class="fact"><dt>证书</dt><dd>{{ '提供证书' if event.has_certificate else '无证书' }}</dd></div>
+        {% endif %}
+        {% if event.sponsor %}
+        <div class="fact"><dt>主办/资助</dt><dd>{{ event.sponsor }}</dd></div>
+        {% endif %}
+        {% if event.sponsor_support %}
+        <div class="fact fact-wide"><dt>补贴</dt><dd>{{ event.sponsor_support }}</dd></div>
+        {% endif %}
+        {% if event.deadline %}
+        <div class="fact"><dt>报名截止</dt><dd>{{ event.deadline | date_iso }}</dd></div>
+        {% endif %}
+      </dl>
+    </section>
+    {% endif %}
+
     {% if event.youtube_url and event.youtube_video_id %}
     <section class="video-section">
       <h2 class="section-title">配信アーカイブ</h2>
@@ -65,8 +108,9 @@
     </section>
     {% endif %}
 
+    {% set confirmed_talks = (event.talks or []) | rejectattr('speaker.id', 'equalto', 'tbd') | list %}
+    {% if confirmed_talks or event.tbd_count %}
     <section class="talks-section">
-      {% set confirmed_talks = (event.talks or []) | rejectattr('speaker.id', 'equalto', 'tbd') | list %}
       <h2 class="section-title">発表一覧{% if event.talk_count > 0 %}<span class="count-pill">{{ event.talk_count }}件</span>{% endif %}</h2>
       <div class="talks-list">
       {% for talk in confirmed_talks %}
@@ -180,6 +224,7 @@
       {% endif %}
       </div>
     </section>
+    {% endif %}
 
     <nav class="event-nav">
       {% if next_event_num %}

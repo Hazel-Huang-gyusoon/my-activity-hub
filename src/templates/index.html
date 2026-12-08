@@ -57,6 +57,52 @@
       </div>
     </div>
 
+    <div class="filter-panel" id="filterPanel">
+      <div class="filter-row" data-filter="cat">
+        <span class="filter-label">分类</span>
+        <div class="filter-chips">
+          <button type="button" class="filter-chip active" data-value="all">全部</button>
+          {% for c in categories %}<button type="button" class="filter-chip" data-value="{{ c }}">{{ c }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="filter-row" data-filter="region">
+        <span class="filter-label">地区</span>
+        <div class="filter-chips">
+          <button type="button" class="filter-chip active" data-value="all">全部</button>
+          {% for r in regions %}<button type="button" class="filter-chip" data-value="{{ r }}">{{ r }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="filter-row" data-filter="budget">
+        <span class="filter-label">预算</span>
+        <div class="filter-chips">
+          <button type="button" class="filter-chip active" data-value="all">全部</button>
+          {% for b in budget_levels %}<button type="button" class="filter-chip" data-value="{{ b }}">{{ b }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="filter-row" data-filter="visa">
+        <span class="filter-label">签证</span>
+        <div class="filter-chips">
+          <button type="button" class="filter-chip active" data-value="all">全部</button>
+          {% for v in visa_types %}<button type="button" class="filter-chip" data-value="{{ v }}">{{ v }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="filter-row" data-filter="online">
+        <span class="filter-label">参与方式</span>
+        <div class="filter-chips">
+          <button type="button" class="filter-chip active" data-value="all">全部</button>
+          <button type="button" class="filter-chip" data-value="online">仅线上</button>
+        </div>
+      </div>
+      <div class="filter-footer">
+        <span class="filter-count" id="filterCount"></span>
+        <button type="button" class="btn btn-outline btn-sm" id="filterReset">重置筛选</button>
+      </div>
+    </div>
+
     <!-- 次回開催バナー: 開催予定イベントのうち最も近い1件をグリッド外に大きく表示 -->
     {% if upcoming %}
     {% set d = upcoming.date | date_parts %}
@@ -93,10 +139,16 @@
 
     <div class="events-grid" id="eventsGrid">
       {% for event in events %}
-      {% if not (upcoming and event.number == upcoming.number) %}
       {% set is_upcoming = event.is_upcoming %}
       {% set confirmed_talks = (event.talks or []) | rejectattr('speaker.id', 'equalto', 'tbd') | list %}
-      <a href="{{ base_path }}/events/{{ '%03d' | format(event.number) }}" class="event-card{% if is_upcoming %} event-card-upcoming{% endif %}" data-year="{{ event.date[:4] if event.date else '' }}">
+      <a href="{{ base_path }}/events/{{ '%03d' | format(event.number) }}"
+         class="event-card{% if is_upcoming %} event-card-upcoming{% endif %}"
+         data-year="{{ event.date[:4] if event.date else '' }}"
+         data-cat="{{ event.category | default('') }}"
+         data-region="{{ event.region | default('') }}"
+         data-budget="{{ event.budget_level | default('') }}"
+         data-visa="{{ event.visa_type | default('') }}"
+         data-online="{{ 'true' if event.is_online else 'false' }}">
         <div class="event-card-header">
           <div class="event-card-header-left">
             <span class="event-number">#{{ event.number }}</span>
@@ -107,6 +159,15 @@
           <span class="event-date">{{ event.date | date_iso }}</span>
         </div>
         <h3 class="event-card-title">{{ event.title }}</h3>
+
+        {% if event.category or event.location %}
+        <div class="event-card-tags">
+          {% if event.category %}<span class="cat-badge" data-cat="{{ event.category }}">{{ event.category }}</span>{% endif %}
+          {% if event.location %}<span class="card-fact">📍 {{ event.location }}</span>{% endif %}
+          {% if event.duration %}<span class="card-fact">⏱ {{ event.duration }}</span>{% endif %}
+          {% if event.is_online %}<span class="card-fact card-online">线上可参与</span>{% endif %}
+        </div>
+        {% endif %}
         {% if confirmed_talks %}
         <div class="event-card-talks">
           {% for talk in confirmed_talks[:3] %}
@@ -148,7 +209,6 @@
         </div>
         {% endif %}
       </a>
-      {% endif %}
       {% endfor %}
     </div>
     <div class="load-more-wrapper" id="loadMoreWrapper" style="display: none;">

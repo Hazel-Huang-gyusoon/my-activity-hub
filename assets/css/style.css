@@ -2202,3 +2202,101 @@ img {
     font-size: 22px;
   }
 }
+
+/* ===== 活动分类与信息展示（新增字段） ===== */
+.event-card-tags {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin: 8px 0 4px;
+}
+.cat-badge {
+  display: inline-block; padding: 2px 10px;
+  border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe;
+}
+.cat-badge[data-cat="竞赛"]   { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.cat-badge[data-cat="峰会"]   { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.cat-badge[data-cat="会议"]   { background: #ecfeff; color: #0e7490; border-color: #a5f3fc; }
+.cat-badge[data-cat="MUN"]    { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+.cat-badge[data-cat="志愿者"] { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+.cat-badge[data-cat="UNV"]    { background: #e6f6fd; color: #0b6a94; border-color: #9ad9f0; }
+.cat-badge[data-cat="UN"]     { background: #dbeafe; color: #1e3a8a; border-color: #93c5fd; }
+.cat-badge[data-cat="SWT"]    { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+.cat-badge[data-cat="WHV"]    { background: #fdf2f8; color: #be185d; border-color: #fbcfe8; }
+.cat-badge[data-cat="Camp"]   { background: #f7fee7; color: #4d7c0f; border-color: #d9f99d; }
+
+.card-fact { font-size: 12px; color: #6b7280; }
+.card-fact.card-online { color: #15803d; }
+
+.event-facts { margin: 32px 0; }
+.facts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.fact {
+  padding: 12px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+}
+.fact-wide { grid-column: 1 / -1; }
+.fact dt { font-size: 12px; color: #9ca3af; margin-bottom: 4px; }
+.fact dd { margin: 0; font-size: 14px; color: #111827; line-height: 1.5; }
+
+/* ===== 高级筛选面板 ===== */
+.filter-panel {
+  margin: 20px 0 8px;
+  padding: 16px 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fafafa;
+}
+.filter-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 6px 0;
+}
+.filter-label {
+  flex: 0 0 64px;
+  padding-top: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+}
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.filter-chip {
+  padding: 4px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  background: #fff;
+  color: #374151;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.filter-chip:hover { border-color: #9ca3af; }
+.filter-chip.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+.filter-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e5e7eb;
+}
+.filter-count { font-size: 13px; color: #6b7280; }
+@media (max-width: 640px) {
+  .filter-row { flex-direction: column; gap: 6px; }
+  .filter-label { flex: none; padding-top: 0; }
+}

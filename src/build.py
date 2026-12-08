@@ -43,6 +43,27 @@ EVENT_SERVICES = {
 
 DEFAULT_EVENT_SERVICE = {"name": "イベント", "label_long": "イベントページ"}
 
+# ---------------------------------------------------------------
+# 数据校验规则
+# ---------------------------------------------------------------
+
+# 活动分类白名单。新增分类只改这里；
+# 配色在 assets/css/style.css 的 .cat-badge[data-cat="..."] 里单独配。
+VALID_CATEGORIES = (
+    "竞赛", "峰会", "会议", "MUN", "志愿者", "UNV", "UN", "SWT", "WHV", "Camp",
+)
+
+# 这两个字段必须是 YAML 布尔值。
+# 写成 "true" / "false"（带引号）会变成字符串，而 Jinja 里非空字符串恒为真，
+# 结果就是「明明填了 false 却显示有证书」，所以单独拦一道。
+BOOLEAN_FIELDS = ("has_certificate", "is_online")
+
+# 筛选维度白名单。前端用 data-* 属性做精确匹配，
+# 所以 YAML 里必须写成这里列出的原值，不能用同义词。
+REGIONS = ("亚洲", "欧洲", "北美", "南美", "大洋洲", "非洲", "线上")
+BUDGET_LEVELS = ("免费", "1万以下", "1-2万", "2-3万", "3万以上")
+VISA_TYPES = ("免签", "旅游签", "J-1", "学生签", "工作签", "申根签", "其他")
+
 
 def detect_event_service(url: str) -> dict:
     """イベントURLからサービス名を判定し、表示用ラベルを返す。
@@ -108,6 +129,8 @@ def load_all_events() -> list[dict]:
     for yaml_file in sorted(EVENTS_DIR.glob("*.yaml"), reverse=True):
         event = load_yaml(yaml_file)
         if event:
+            # 记录来源文件名，校验报错时能直接指到是哪个 YAML
+            event["_source_file"] = yaml_file.name
             if event.get("youtube_url"):
                 event["youtube_url"] = normalize_youtube_url(event["youtube_url"])
             event["event_service"] = detect_event_service(event.get("event_url", ""))
@@ -130,6 +153,98 @@ def load_all_events() -> list[dict]:
                     pass
             events.append(event)
     return events
+
+
+def validate_events(events: list[dict]) -> list[str]:
+    """校验活动数据，返回问题清单。
+
+    只收集、不抛异常：一次把全部问题报出来，
+    避免「改一个、跑一次、再发现下一个」的来回。
+    """
+    problems: list[str] = []
+    seen_numbers: dict[int, str] = {}
+
+    for event in events:
+        src = event.get("_source_file", "<unknown>")
+
+        # --- 必填字段 ---
+        for field in ("number", "title", "date"):
+            if event.get(field) in (None, ""):
+                problems.append(f"{src}: 缺少必填字段 `{field}`")
+
+        # --- number：必须是整数且全站唯一（它决定页面 URL /events/<number>/）---
+        num = event.get("number")
+        if isinstance(num, bool) or not isinstance(num, int):
+            if num is not None:
+                problems.append(
+                    f"{src}: `number` 必须是整数，当前是 "
+                    f"{type(num).__name__}（{num!r}）"
+                )
+        elif num in seen_numbers:
+            problems.append(
+                f"{src}: `number` = {num} 与 {seen_numbers[num]} 重复，"
+                f"两个文件会生成同一个页面互相覆盖"
+            )
+        else:
+            seen_numbers[num] = src
+
+        # --- date / deadline：必须加引号的 YYYY-MM-DD ---
+        for field in ("date", "deadline"):
+            value = event.get(field)
+            if value in (None, ""):
+                continue
+            if not isinstance(value, str):
+                problems.append(
+                    f"{src}: `{field}` 请加引号写成字符串（当前被 YAML 解析成 "
+                    f"{type(value).__name__}，可能导致构建崩溃）"
+                )
+                continue
+            try:
+                datetime.strptime(value[:10], "%Y-%m-%d")
+            except ValueError:
+                problems.append(
+                    f"{src}: `{field}` 需要 YYYY-MM-DD 格式，当前是 {value!r}"
+                )
+
+        # --- category：白名单 ---
+        category = event.get("category")
+        if category is not None and category not in VALID_CATEGORIES:
+            problems.append(
+                f"{src}: `category` = {category!r} 不在白名单内，可选值："
+                + " / ".join(VALID_CATEGORIES)
+            )
+
+        # --- 筛选用枚举字段 ---
+        for field, allowed in (
+            ("region", REGIONS),
+            ("budget_level", BUDGET_LEVELS),
+            ("visa_type", VISA_TYPES),
+        ):
+            value = event.get(field)
+            if value in (None, ""):
+                continue
+            if value not in allowed:
+                problems.append(
+                    f"{src}: `{field}` = {value!r} 不在白名单内，可选值："
+                    + " / ".join(allowed)
+                )
+
+        # --- 布尔字段：必须是真布尔 ---
+        for field in BOOLEAN_FIELDS:
+            if field in event and not isinstance(event[field], bool):
+                problems.append(
+                    f"{src}: `{field}` 必须是 true/false（不要加引号），"
+                    f"当前是 {type(event[field]).__name__}（{event[field]!r}）"
+                )
+
+        # --- talks：必须是列表 ---
+        talks = event.get("talks")
+        if talks is not None and not isinstance(talks, list):
+            problems.append(
+                f"{src}: `talks` 必须是列表，当前是 {type(talks).__name__}"
+            )
+
+    return problems
 
 
 def load_speakers_master() -> dict[str, dict]:
@@ -442,7 +557,7 @@ def get_years(events: list[dict]) -> list[int]:
         date_str = event.get("date", "")
         if date_str:
             try:
-                years.add(int(date_str[:4]))
+                years.add(int(str(date_str)[:4]))
             except (ValueError, IndexError):
                 pass
     return sorted(years, reverse=True)
@@ -475,7 +590,7 @@ def setup_jinja_env() -> Environment:
     return env
 
 
-def build_site():
+def build_site(strict: bool = False):
     """サイト全体をビルド"""
     print("🔨 Engineer Community Portal - ビルド開始")
 
@@ -494,6 +609,18 @@ def build_site():
 
     # データ読み込み
     events = load_all_events()
+
+    problems = validate_events(events)
+    if problems:
+        print("\n⚠️  数据校验发现问题：")
+        for p in problems:
+            print(f"  - {p}")
+        if strict:
+            print("\n❌ --strict 模式：数据有问题，终止构建")
+            raise SystemExit(1)
+        print("\n   （仅警告，继续构建；加 --strict 可让构建失败）\n")
+    else:
+        print("  ✅ 数据校验通过")
     community = load_community()
     speakers_master = load_speakers_master()
     speakers = build_speakers(events, speakers_master)
@@ -509,7 +636,11 @@ def build_site():
     common_ctx = {
         "community": community,
         "years": years,
-        "base_path": "/my-activity-hub",  # トップレベルページ用
+        "base_path": ".",
+        "categories": VALID_CATEGORIES,
+        "regions": REGIONS,
+        "budget_levels": BUDGET_LEVELS,
+        "visa_types": VISA_TYPES,  # トップレベルページ用
     }
 
     # 1. トップページ
@@ -652,31 +783,34 @@ def build_site():
             **{k: v for k, v in common_ctx.items() if k != "base_path"},
         )
         (speaker_dir / "index.html").write_text(html, encoding="utf-8")
-		
-        # 6. 404ページ
+
+    # 6. 404ページ
     print("  📄 404.html")
     tpl = env.get_template("404.html")
     html = tpl.render(**common_ctx)
     (OUTPUT_DIR / "404.html").write_text(html, encoding="utf-8")
 
-        # 7. ログインページ
+    # 7. ログインページ
     print("  📄 login.html")
     tpl = env.get_template("login.html")
     html = tpl.render(**common_ctx)
     (OUTPUT_DIR / "login.html").write_text(html, encoding="utf-8")
 
-  	
-        # アセットをコピー
+    # 8. アセットをコピー
+    # 必ずページ生成の最後に置くこと。build_site() の冒頭で output/ を
+    # 全削除しているため、ここより前にコピーすると消える。
     print("  📁 アセットをコピー中...")
     for subdir in ["css", "js", "images"]:
         src = ASSETS_DIR / subdir
-    dst = OUTPUT_DIR / subdir
-    if src.exists():
+        if not src.exists():
+            continue
+        dst = OUTPUT_DIR / subdir
         shutil.copytree(src, dst, dirs_exist_ok=True)
+        print(f"    ✓ {subdir}/")
 
-print("✅ ビルド完了！")
-print(f"  出力先: {OUTPUT_DIR}")
+    print("✅ ビルド完了！")
+    print(f"  出力先: {OUTPUT_DIR}")
 
 
 if __name__ == "__main__":
-    build_site()
+    build_site(strict="--strict" in sys.argv)

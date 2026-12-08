@@ -11,34 +11,53 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{ site_url }}">
   <meta property="og:site_name" content="{{ site_title }}">
-  <meta property="og:image" content="{{ site_og_image }}">
+  {% if site_og_image %}<meta property="og:image" content="{{ site_og_image }}">{% endif %}
   <meta property="og:locale" content="ja_JP">
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{% block twitter_title %}{{ site_title }}{% endblock %}">
   <meta name="twitter:description" content="{{ site_description }}">
-  <meta name="twitter:image" content="{{ site_og_image }}">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🙌</text></svg>">
-  <link rel="stylesheet" href="./css/style.css">>
+  {% if site_og_image %}<meta name="twitter:image" content="{{ site_og_image }}">{% endif %}
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
+
+  <!-- base_path はページの深さごとに build.py が渡す（. / .. / ../..） -->
+  <link rel="stylesheet" href="{{ base_path }}/css/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/./2?family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* 全局登录态：作用域限定在 .auth-*，不影响模板既有样式 */
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .auth-user { display: flex; align-items: center; gap: 8px; }
+    .auth-avatar { width: 28px; height: 28px; border-radius: 50%; display: block; }
+    .auth-name { font-size: 13px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .auth-error { color: #b91c1c; font-size: 12px; }
+    @media (max-width: 640px) {
+      .auth-name { display: none; }
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container">
       <a href="{{ base_path }}/" class="site-logo">
-        <span class="logo-icon">🙌</span>
+        <span class="logo-icon">🌍</span>
         <span class="logo-text">{{ site_name }}</span>
       </a>
       <nav class="site-nav">
-        <a href="{{ base_path }}/" class="nav-link {% block nav_home %}{% endblock %}">イベント</a>
-        <a href="{{ base_path }}/speakers" class="nav-link {% block nav_speakers %}{% endblock %}">登壇者</a>
-        <a href="{{ base_path }}/challenge" class="nav-link {% block nav_challenge %}{% endblock %}">企画</a>
-        <a href="{{ base_path }}/about" class="nav-link {% block nav_about %}{% endblock %}">About</a>
+        <a href="{{ base_path }}/" class="nav-link {% block nav_home %}{% endblock %}">活动</a>
+        <a href="{{ base_path }}/speakers/" class="nav-link {% block nav_speakers %}{% endblock %}">讲者</a>
+        <a href="{{ base_path }}/challenge/" class="nav-link {% block nav_challenge %}{% endblock %}">企划</a>
+        <a href="{{ base_path }}/about/" class="nav-link {% block nav_about %}{% endblock %}">About</a>
       </nav>
       <div class="header-actions">
         <a href="{{ community.community_url }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">参加する</a>
+        {# 未登录时这是一条纯链接，禁用 JS 也能用；JS 加载后会替换成头像 #}
+        <div id="auth-slot" class="auth-slot">
+          <a href="{{ base_path }}/login.html" class="btn btn-outline btn-sm">登录</a>
+        </div>
       </div>
     </div>
   </header>
@@ -64,12 +83,13 @@
           </a>
           {% endif %}
         </div>
-        <p class="footer-copyright">© {{ site_name }} / Powered by <a href="https://github.com/unsolublesugar/engineer-community-portal" target="_blank" rel="noopener">Engineer Community Portal</a></p>
+        <p class="footer-copyright">© {{ site_name }}</p>
       </div>
     </div>
   </footer>
 
   <script src="{{ base_path }}/js/main.js"></script>
+  <script type="module" src="{{ base_path }}/js/global-auth.js"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

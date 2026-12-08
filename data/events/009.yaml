@@ -1,0 +1,25 @@
+number: 9
+title: '联合国线上志愿服务（UN Online Volunteering）'
+date: '2027-01-01'
+deadline: ''
+event_url: 'https://www.unv.org/'
+youtube_url: ''
+hashtag: ''
+talks: []
+description: >-
+  联合国志愿人员组织（UNV）面向全球开放的线上志愿服务，任务由联合国机构与
+  合作组织发布，覆盖翻译、研究、设计、数据整理等。远程参与，无国籍与签证门槛，
+  完成在线任务后可获得 UNV 出具的志愿服务证明。
+
+category: 'UNV'
+location: '线上（全球）'
+region: '线上'
+visa_requirement: '无需签证'
+visa_type: '免签'
+cost_estimate: '免费'
+budget_level: '免费'
+duration: '单个任务 2 周 - 6 个月'
+has_certificate: true
+is_online: true
+sponsor: 'United Nations Volunteers (UNV)'
+sponsor_support: '全程免费，无薪酬与补贴'

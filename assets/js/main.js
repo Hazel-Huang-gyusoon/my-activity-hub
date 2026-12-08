@@ -5,7 +5,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   initLocalFileDetection();
   initYouTubePlayer();
-  initYearFilter();
+  initEventFilter();
   initSpeakerSearch();
   initSpeakerSort();
   initSpeakerPagination();
@@ -57,132 +57,185 @@ function initYouTubePlayer() {
 }
 
 /**
- * 年度フィルター（トップページ）
- * デフォルトは現在年のみ表示。「すべて」選択時はページネーション付き。
+ * 活动筛选（年度 + 分类 + 地区 + 预算 + 签证 + 参与方式）
+ * 各维度之间是 AND 关系；年度选「すべて」时启用分页，其余情况全量展示。
  */
-function initYearFilter() {
-  const filterContainer = document.getElementById('yearFilter');
+function initEventFilter() {
   const grid = document.getElementById('eventsGrid');
-  if (!filterContainer || !grid) return;
+  const yearBar = document.getElementById('yearFilter');
+  if (!grid || !yearBar) return;
 
   const PAGE_SIZE = 12;
-  const buttons = filterContainer.querySelectorAll('.filter-btn');
   const allCards = Array.from(grid.querySelectorAll('.event-card'));
   const loadMoreWrapper = document.getElementById('loadMoreWrapper');
   const loadMoreBtn = document.getElementById('loadMoreBtn');
   const yearNav = document.getElementById('yearNav');
+  const panel = document.getElementById('filterPanel');
+  const countEl = document.getElementById('filterCount');
+  const banner = document.querySelector('.upcoming-banner');
+  const resetBtn = document.getElementById('filterReset');
 
-  // 年ボタンのリストを取得（「すべて」除く、降順）
-  const yearButtons = Array.from(buttons).filter(b => b.dataset.year !== 'all');
-  const years = yearButtons.map(b => b.dataset.year);
+  const yearButtons = Array.from(yearBar.querySelectorAll('.filter-btn'));
+  const years = yearButtons
+    .filter(b => b.dataset.year !== 'all')
+    .map(b => b.dataset.year);
 
-  let currentFilter = 'year';
+  const state = {
+    year: 'all', cat: 'all', region: 'all',
+    budget: 'all', visa: 'all', online: 'all'
+  };
+
+  const initialBtn = yearBar.querySelector('.filter-btn.active');
+  if (initialBtn) state.year = initialBtn.dataset.year;
+
+  let matched = [];
   let visibleCount = 0;
-  let filteredCards = [];
 
-  function applyFilter(year) {
-    if (year === 'all') {
-      currentFilter = 'all';
-      filteredCards = allCards;
-    } else {
-      currentFilter = 'year';
-      filteredCards = allCards.filter(card => card.dataset.year === year);
-    }
+  function val(card, key) {
+    return card.dataset[key] || '';
+  }
 
-    // 全カードを非表示
-    allCards.forEach(card => card.style.display = 'none');
+  function matches(card) {
+    if (state.year !== 'all' && val(card, 'year') !== state.year) return false;
+    if (state.cat !== 'all' && val(card, 'cat') !== state.cat) return false;
+    if (state.region !== 'all' && val(card, 'region') !== state.region) return false;
+    if (state.budget !== 'all' && val(card, 'budget') !== state.budget) return false;
+    if (state.visa !== 'all' && val(card, 'visa') !== state.visa) return false;
+    if (state.online === 'online' && val(card, 'online') !== 'true') return false;
+    return true;
+  }
 
-    if (currentFilter === 'all') {
-      // ページネーション: 最初のページ分だけ表示
-      visibleCount = Math.min(PAGE_SIZE, filteredCards.length);
-    } else {
-      // 年フィルター: 全件表示
-      visibleCount = filteredCards.length;
-    }
+  function apply() {
+    matched = allCards.filter(matches);
+    allCards.forEach(card => { card.style.display = 'none'; });
+
+    visibleCount = state.year === 'all'
+      ? Math.min(PAGE_SIZE, matched.length)
+      : matched.length;
 
     for (let i = 0; i < visibleCount; i++) {
-      filteredCards[i].style.display = '';
+      matched[i].style.display = '';
     }
 
     updateLoadMore();
-    updateYearNav(year);
+    updateYearNav();
+    updateCount();
+    updateBanner();
+  }
+
+  // 有维度筛选时隐藏「次回開催」横幅，避免它和筛选结果矛盾
+  function updateBanner() {
+    if (!banner) return;
+    const hasDim = ['cat', 'region', 'budget', 'visa', 'online']
+      .some(k => state[k] !== 'all');
+    banner.style.display = hasDim ? 'none' : '';
   }
 
   function showMore() {
-    const nextCount = Math.min(visibleCount + PAGE_SIZE, filteredCards.length);
-    for (let i = visibleCount; i < nextCount; i++) {
-      filteredCards[i].style.display = '';
+    const next = Math.min(visibleCount + PAGE_SIZE, matched.length);
+    for (let i = visibleCount; i < next; i++) {
+      matched[i].style.display = '';
     }
-    visibleCount = nextCount;
+    visibleCount = next;
     updateLoadMore();
   }
 
   function updateLoadMore() {
-    if (loadMoreWrapper) {
-      loadMoreWrapper.style.display =
-        (currentFilter === 'all' && visibleCount < filteredCards.length) ? '' : 'none';
-    }
+    if (!loadMoreWrapper) return;
+    loadMoreWrapper.style.display =
+      (state.year === 'all' && visibleCount < matched.length) ? '' : 'none';
   }
 
-  function updateYearNav(year) {
+  function updateCount() {
+    if (!countEl) return;
+    const active = ['cat', 'region', 'budget', 'visa', 'online']
+      .filter(k => state[k] !== 'all').length;
+    countEl.textContent = matched.length === 0
+      ? '没有符合条件的活动'
+      : '筛选结果：' + matched.length + ' 个' + (active ? '（' + active + ' 个条件）' : '');
+  }
+
+  function updateYearNav() {
     if (!yearNav) return;
     yearNav.innerHTML = '';
-
-    if (year === 'all') {
+    if (state.year === 'all') {
       yearNav.style.display = 'none';
       return;
     }
-
     yearNav.style.display = '';
-    const idx = years.indexOf(year);
-
-    // 翌年（配列では前の要素 = より新しい年）
+    const idx = years.indexOf(state.year);
     if (idx > 0) {
-      const nextYear = years[idx - 1];
-      const nextBtn = document.createElement('button');
-      nextBtn.className = 'btn btn-outline year-nav-btn';
-      nextBtn.textContent = '← ' + nextYear + '年';
-      nextBtn.addEventListener('click', () => switchYear(nextYear));
-      yearNav.appendChild(nextBtn);
+      const y = years[idx - 1];
+      const b = document.createElement('button');
+      b.className = 'btn btn-outline year-nav-btn';
+      b.textContent = '← ' + y + '年';
+      b.addEventListener('click', () => switchYear(y));
+      yearNav.appendChild(b);
     }
-
-    // 前年（配列では後の要素 = より古い年）
     if (idx < years.length - 1) {
-      const prevYear = years[idx + 1];
-      const prevBtn = document.createElement('button');
-      prevBtn.className = 'btn btn-outline year-nav-btn';
-      prevBtn.style.marginLeft = 'auto';
-      prevBtn.textContent = prevYear + '年 →';
-      prevBtn.addEventListener('click', () => switchYear(prevYear));
-      yearNav.appendChild(prevBtn);
+      const y = years[idx + 1];
+      const b = document.createElement('button');
+      b.className = 'btn btn-outline year-nav-btn';
+      b.style.marginLeft = 'auto';
+      b.textContent = y + '年 →';
+      b.addEventListener('click', () => switchYear(y));
+      yearNav.appendChild(b);
     }
   }
 
   function switchYear(year) {
-    buttons.forEach(b => {
+    state.year = year;
+    yearButtons.forEach(b => {
       b.classList.toggle('active', b.dataset.year === year);
     });
-    applyFilter(year);
+    apply();
     window.scrollTo({ top: grid.offsetTop - 80, behavior: 'smooth' });
   }
 
-  buttons.forEach(btn => {
+  yearButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      buttons.forEach(b => b.classList.remove('active'));
+      yearButtons.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      applyFilter(btn.dataset.year);
+      state.year = btn.dataset.year;
+      apply();
     });
   });
 
-  if (loadMoreBtn) {
-    loadMoreBtn.addEventListener('click', showMore);
+  if (panel) {
+    panel.querySelectorAll('.filter-row').forEach(row => {
+      const key = row.dataset.filter;
+      const chips = Array.from(row.querySelectorAll('.filter-chip'));
+      chips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          chips.forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          state[key] = chip.dataset.value;
+          apply();
+        });
+      });
+    });
   }
 
-  // 初期表示: activeボタンの年でフィルター
-  const activeBtn = filterContainer.querySelector('.filter-btn.active');
-  if (activeBtn) {
-    applyFilter(activeBtn.dataset.year);
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      ['cat', 'region', 'budget', 'visa', 'online'].forEach(key => {
+        state[key] = 'all';
+      });
+      if (panel) {
+        panel.querySelectorAll('.filter-row').forEach(row => {
+          const chips = Array.from(row.querySelectorAll('.filter-chip'));
+          chips.forEach(c => {
+            c.classList.toggle('active', c.dataset.value === 'all');
+          });
+        });
+      }
+      apply();
+    });
   }
+
+  if (loadMoreBtn) loadMoreBtn.addEventListener('click', showMore);
+
+  apply();
 }
 
 /**
