@@ -112,7 +112,11 @@ async function sendOtp() {
 
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: true },
+    options: {
+      shouldCreateUser: true,
+      // 邮件里的链接点回来时落到登录页，而不是站点首页
+      emailRedirectTo: redirectTo(),
+    },
   });
 
   btn.disabled = false;
@@ -126,14 +130,14 @@ async function sendOtp() {
   pendingEmail = email;
   $('email-step-1').hidden = true;
   $('email-step-2').hidden = false;
-  setStatus(`验证码已发送到 ${email}`);
+  setStatus(`已发送到 ${email}：点邮件里的链接即可登录；若邮件里有 6 位数字，也可填在下方。`);
   $('otp-input')?.focus();
 }
 
 async function verifyOtp() {
   const token = ($('otp-input')?.value || '').trim();
-  if (token.length < 6) {
-    showError('请输入 6 位验证码');
+  if (token.length < 4) {
+    showError('请输入验证码');
     return;
   }
   clearError();
@@ -211,8 +215,8 @@ async function sendPhoneOtp() {
 
 async function verifyPhoneOtp() {
   const token = ($('phone-code')?.value || '').trim();
-  if (token.length < 6) {
-    showError('请输入 6 位验证码');
+  if (token.length < 4) {
+    showError('请输入验证码');
     return;
   }
   clearError();

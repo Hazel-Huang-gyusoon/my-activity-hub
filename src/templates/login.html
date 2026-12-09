@@ -23,8 +23,8 @@
 
         <!-- 第二步：填验证码 -->
         <div id="email-step-2" class="login-email" hidden>
-          <input id="otp-input" type="text" inputmode="numeric" maxlength="6"
-                 placeholder="6 位验证码" autocomplete="one-time-code">
+          <input id="otp-input" type="text" inputmode="numeric" maxlength="10"
+                 placeholder="邮件里的验证码" autocomplete="one-time-code">
           <button id="email-verify" class="btn btn-primary login-btn login-gap" type="button">验证并登录</button>
           <button id="email-back" class="login-back" type="button">换个邮箱</button>
         </div>
@@ -53,8 +53,8 @@
         </div>
 
         <div id="phone-step-2" class="login-email" hidden>
-          <input id="phone-code" type="text" inputmode="numeric" maxlength="6"
-                 placeholder="6 位验证码" autocomplete="one-time-code">
+          <input id="phone-code" type="text" inputmode="numeric" maxlength="10"
+                 placeholder="短信验证码" autocomplete="one-time-code">
           <button id="phone-verify" class="btn btn-primary login-btn login-gap" type="button">验证并登录</button>
           <button id="phone-back" class="login-back" type="button">换个号码</button>
         </div>
@@ -137,5 +137,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script type="module" src="{{ base_path }}/js/login.js"></script>
+<script type="module" src="{{ base_path }}/js/login.js?v={{ build_id }}"></script>
 {% endblock %}

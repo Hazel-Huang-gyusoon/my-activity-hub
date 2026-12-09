@@ -585,6 +585,8 @@ def setup_jinja_env() -> Environment:
     env.globals["site_og_image"] = SITE_OG_IMAGE
     # base_path はページごとにコンテキストで渡す（相対パス対応）
     env.globals["build_time"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+    # 静态资源版本号：每次构建都变，强制浏览器重新拉取 JS/CSS
+    env.globals["build_id"] = datetime.now().strftime("%Y%m%d%H%M%S")
     env.globals["current_year"] = datetime.now().year
 
     return env
