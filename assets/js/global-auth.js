@@ -31,12 +31,13 @@ function cleanCallbackUrl() {
 
 function renderSignedOut() {
   slot.textContent = '';
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'btn btn-outline btn-sm';
-  btn.textContent = '登录';
-  btn.addEventListener('click', signIn);
-  slot.appendChild(btn);
+  // 不要在这一键发起 GitHub OAuth——先去登录页，让用户自己选方式。
+  // 国内直连 github.com / accounts.google.com 经常失败。
+  const a = document.createElement('a');
+  a.className = 'btn btn-outline btn-sm';
+  a.textContent = '登录';
+  a.href = slot.dataset.loginUrl || 'login.html';
+  slot.appendChild(a);
 }
 
 function renderSignedIn(user) {
@@ -78,21 +79,6 @@ function render(session) {
   if (!slot) return;
   if (session?.user) renderSignedIn(session.user);
   else renderSignedOut();
-}
-
-/** 点击登录：跳 GitHub，授权后回到「当前这个页面」 */
-async function signIn() {
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: 'github',
-    options: {
-      redirectTo: currentPageUrl(),
-      scopes: 'read:user user:email',
-    },
-  });
-  if (error) {
-    console.error('[auth] 登录失败', error);
-    if (slot) slot.innerHTML = '<span class="auth-error">登录失败，见控制台</span>';
-  }
 }
 
 async function signOut() {

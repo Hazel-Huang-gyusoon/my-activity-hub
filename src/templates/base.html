@@ -62,7 +62,7 @@
         <a href="{{ community.community_url }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">参加</a>
         {% endif %}
         {# 未登录时这是一条纯链接，禁用 JS 也能用；JS 加载后会替换成头像 #}
-        <div id="auth-slot" class="auth-slot">
+        <div id="auth-slot" class="auth-slot" data-login-url="{{ base_path }}/login.html">
           <a href="{{ base_path }}/login.html" class="btn btn-outline btn-sm">登录</a>
         </div>
       </div>
