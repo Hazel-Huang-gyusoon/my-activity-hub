@@ -12,36 +12,36 @@
 
     <div class="about-sections">
       <section class="about-section">
-        <h2 class="section-title">コミュニティについて</h2>
+        <h2 class="section-title">关于本站</h2>
         <p>
-          ここにコミュニティの紹介文を記載してください。
+          {{ community.description }}
         </p>
       </section>
 
       <section class="about-section">
-        <h2 class="section-title">統計情報</h2>
+        <h2 class="section-title">数据概览</h2>
         <div class="stats-grid">
           <div class="stat-card">
             <span class="stat-card-number">{{ total_events }}</span>
-            <span class="stat-card-label">イベント開催数</span>
+            <span class="stat-card-label">活动总数</span>
           </div>
           <div class="stat-card">
             <span class="stat-card-number">{{ total_talks }}</span>
-            <span class="stat-card-label">LT発表数</span>
+            <span class="stat-card-label">演讲数</span>
           </div>
           <div class="stat-card">
             <span class="stat-card-number">{{ total_speakers }}</span>
-            <span class="stat-card-label">登壇者数</span>
+            <span class="stat-card-label">讲者数</span>
           </div>
           <div class="stat-card">
             <span class="stat-card-number">-</span>
-            <span class="stat-card-label">コミュニティメンバー</span>
+            <span class="stat-card-label">成员数</span>
           </div>
         </div>
       </section>
 
       <section class="about-section">
-        <h2 class="section-title">運営メンバー</h2>
+        <h2 class="section-title">运营成员</h2>
         <div class="organizers-grid">
           {% for org in community.organizers %}
           <div class="organizer-card">
@@ -80,31 +80,31 @@
       </section>
 
       <section class="about-section">
-        <h2 class="section-title">参加方法</h2>
+        <h2 class="section-title">如何参与</h2>
         <div class="join-cards">
           <a href="{{ community.community_url }}" target="_blank" rel="noopener" class="join-card">
-            <h3>イベントに参加する →</h3>
-            <p>{{ community.community_service.name }}からイベントに申し込めます。視聴のみでもOK！</p>
+            <h3>浏览活动 →</h3>
+            <p>在活动详情页点击「{{ community.community_service.name }}」链接即可报名。</p>
           </a>
           <a href="{{ community.youtube_channel }}" target="_blank" rel="noopener" class="join-card">
-            <h3>アーカイブを見る →</h3>
-            <p>過去の発表はYouTubeアーカイブで視聴できます。</p>
+            <h3>查看历史 →</h3>
+            <p>往期内容可在归档中查看。</p>
           </a>
         </div>
       </section>
 
       <section class="about-section">
-        <h2 class="section-title">関連リンク</h2>
+        <h2 class="section-title">相关链接</h2>
         <ul class="link-list">
           {% if community.community_url %}
-          <li><a href="{{ community.community_url }}" target="_blank" rel="noopener">{{ community.community_service.name }} - イベントページ</a></li>
+          <li><a href="{{ community.community_url }}" target="_blank" rel="noopener">{{ community.community_service.name }} - 活动页面</a></li>
           {% endif %}
-          <li><a href="{{ community.youtube_channel }}" target="_blank" rel="noopener">YouTube - 配信アーカイブ</a></li>
+          <li><a href="{{ community.youtube_channel }}" target="_blank" rel="noopener">YouTube 频道</a></li>
           {% if community.zenn_url %}
-          <li><a href="{{ community.zenn_url }}" target="_blank" rel="noopener">Zenn - 技術記事</a></li>
+          <li><a href="{{ community.zenn_url }}" target="_blank" rel="noopener">Zenn - 技术文章</a></li>
           {% endif %}
           {% if community.qiita_url %}
-          <li><a href="{{ community.qiita_url }}" target="_blank" rel="noopener">Qiita - 技術記事</a></li>
+          <li><a href="{{ community.qiita_url }}" target="_blank" rel="noopener">Qiita - 技术文章</a></li>
           {% endif %}
         </ul>
       </section>

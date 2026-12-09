@@ -38,9 +38,9 @@
         </div>
       </div>
     </div>
-    <!-- モバイルは次回開催バナーの「参加登録する」と重複するため、開催予定がない場合のみ表示 -->
+    <!-- 移动端与横幅按钮重复，仅在无近期活动时显示 -->
     {% if not upcoming %}
-    <a href="{{ community.community_url }}" target="_blank" rel="noopener" class="btn btn-primary hero-cta-mobile">参加する</a>
+    <a href="{{ community.community_url }}" target="_blank" rel="noopener" class="btn btn-primary hero-cta-mobile">参加</a>
     {% endif %}
   </div>
 </section>
@@ -48,12 +48,12 @@
 <section class="events-section">
   <div class="container">
     <div class="section-header">
-      <h2>イベント一覧<span class="count-pill">全{{ events | length }}回</span></h2>
+      <h2>活动列表<span class="count-pill">共 {{ events | length }} 个</span></h2>
       <div class="year-filter" id="yearFilter">
         {% for year in years %}
         <button class="filter-btn{% if loop.first %} active{% endif %}" data-year="{{ year }}">{{ year }}</button>
         {% endfor %}
-        <button class="filter-btn" data-year="all">すべて</button>
+        <button class="filter-btn" data-year="all">全部</button>
       </div>
     </div>
 
@@ -103,7 +103,7 @@
       </div>
     </div>
 
-    <!-- 次回開催バナー: 開催予定イベントのうち最も近い1件をグリッド外に大きく表示 -->
+    <!-- 近期开启横幅：把最近的即将开始活动放大展示在网格之外 -->
     {% if upcoming %}
     {% set d = upcoming.date | date_parts %}
     {% set upcoming_talks = (upcoming.talks or []) | rejectattr('speaker.id', 'equalto', 'tbd') | list %}
@@ -120,20 +120,20 @@
       </span>
       <span class="upcoming-body">
         <span class="upcoming-labels">
-          <span class="upcoming-badge">次回開催</span>
+          <span class="upcoming-badge">近期开启</span>
           <span class="upcoming-number">#{{ upcoming.number }}</span>
         </span>
         <span class="upcoming-title">{{ upcoming.title }}</span>
         <span class="upcoming-preview">
           {%- if upcoming_talks -%}
-          {{ upcoming_talks[:2] | map(attribute='title') | join(' ／ ') }}{% if upcoming_talks | length > 2 %} ほか{% endif %} —
-          {% if upcoming.tbd_count > 0 %}残り{{ upcoming.tbd_count }}枠 登壇者募集中！{% else %}登壇者確定！{% endif %}
+          {{ upcoming_talks[:2] | map(attribute='title') | join(' ／ ') }}{% if upcoming_talks | length > 2 %} 等{% endif %} —
+          {% if upcoming.tbd_count > 0 %}还剩 {{ upcoming.tbd_count }} 个讲者名额，招募中！{% else %}讲者已确定！{% endif %}
           {%- else -%}
-          参加者・登壇者募集中！
+          招募参与者与讲者！
           {%- endif -%}
         </span>
       </span>
-      <span class="upcoming-cta">{% if upcoming.event_url %}参加登録する →{% else %}詳細を見る →{% endif %}</span>
+      <span class="upcoming-cta">{% if upcoming.event_url %}前往报名 →{% else %}查看详情 →{% endif %}</span>
     </a>
     {% endif %}
 
@@ -153,7 +153,7 @@
           <div class="event-card-header-left">
             <span class="event-number">#{{ event.number }}</span>
             {% if is_upcoming %}
-            <span class="event-upcoming-badge">開催予定</span>
+            <span class="event-upcoming-badge">即将开始</span>
             {% endif %}
           </div>
           <span class="event-date">{{ event.date | date_iso }}</span>
@@ -184,12 +184,12 @@
         {% if is_upcoming %}
         <div class="event-upcoming-body">
           {% if confirmed_talks %}
-          <p class="event-upcoming-message">{% if event.tbd_count > 0 %}残り{{ event.tbd_count }}枠 登壇者募集中！{% else %}登壇者確定！ぜひご参加ください。{% endif %}</p>
+          <p class="event-upcoming-message">{% if event.tbd_count > 0 %}还剩 {{ event.tbd_count }} 个讲者名额，招募中！{% else %}讲者已确定！欢迎参加。{% endif %}</p>
           {% else %}
-          <p class="event-upcoming-message">参加者・登壇者募集中！</p>
+          <p class="event-upcoming-message">招募参与者与讲者！</p>
           {% endif %}
           {% if event.event_url %}
-          <span class="event-upcoming-cta">{{ event.event_service.name }}でチェック →</span>
+          <span class="event-upcoming-cta">{{ event.event_service.name }}查看 →</span>
           {% endif %}
         </div>
         {% else %}
@@ -197,13 +197,13 @@
           {% if event.talk_count > 0 %}
           <span class="meta-item">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-            {{ event.talk_count }}件の発表
+            {{ event.talk_count }}个演讲
           </span>
           {% endif %}
           {% if event.youtube_url %}
           <span class="meta-item meta-video">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            動画あり
+            含视频
           </span>
           {% endif %}
         </div>
@@ -212,7 +212,7 @@
       {% endfor %}
     </div>
     <div class="load-more-wrapper" id="loadMoreWrapper" style="display: none;">
-      <button class="btn btn-outline load-more-btn" id="loadMoreBtn">さらに読み込む</button>
+      <button class="btn btn-outline load-more-btn" id="loadMoreBtn">加载更多</button>
     </div>
     <nav class="year-nav" id="yearNav"></nav>
   </div>

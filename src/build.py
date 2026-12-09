@@ -41,7 +41,7 @@ EVENT_SERVICES = {
     "meetup.com": {"name": "Meetup", "label_long": "Meetupイベントページ"},
 }
 
-DEFAULT_EVENT_SERVICE = {"name": "イベント", "label_long": "イベントページ"}
+DEFAULT_EVENT_SERVICE = {"name": "活动", "label_long": "活动页面"}
 
 # ---------------------------------------------------------------
 # 数据校验规则

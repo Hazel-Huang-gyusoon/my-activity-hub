@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 
-{% block title %}企画コーナー | {{ site_name }}{% endblock %}
+{% block title %}特别企划 | {{ site_name }}{% endblock %}
 {% block nav_challenge %}active{% endblock %}
 
 {% block content %}
 <div class="container challenge-page">
   <header class="page-header">
-    <h1>企画コーナー</h1>
-    <p class="page-lead">イベント内で実施した企画・特別コーナーのアーカイブ</p>
+    <h1>特别企划</h1>
+    <p class="page-lead">活动中的特别企划与环节归档</p>
   </header>
 
   {% if challenges %}
   <section class="challenge-section">
-    <h2 class="section-title section-title-lg">💪 チャレンジコーナー</h2>
-    <p class="challenge-lead">運営メンバーが限られた時間で未知のお題に挑む企画コーナー。うまくいかないことも多いですが、失敗も含めて学びを楽しむ姿勢を大切にしています。</p>
+    <h2 class="section-title section-title-lg">💪 挑战环节</h2>
+    <p class="challenge-lead">运营成员在限定时间内挑战未知题目，失败也是学习的一部分。</p>
     <div class="challenge-list">
       {% for item in challenges %}
       <a href="{{ base_path }}/events/{{ '%03d' | format(item.event_number) }}" class="challenge-card">
@@ -25,7 +25,7 @@
         {% if item.youtube_url and item.youtube_timestamp %}
         <span class="challenge-video-link">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          動画を見る（{{ item.youtube_timestamp }}〜）
+          观看视频（{{ item.youtube_timestamp }}〜）
         </span>
         {% endif %}
       </a>
@@ -36,8 +36,8 @@
 
   {% if deep_dives %}
   <section class="challenge-section">
-    <h2 class="section-title section-title-lg">🔍 ちょこっと深堀り！</h2>
-    <p class="challenge-lead">登壇内容の深堀りや、勉強方法・アウトプットへの姿勢などについて登壇者同士で語り合う、オンライン懇親会的なコーナーです。</p>
+    <h2 class="section-title section-title-lg">🔍 深入聊聊！</h2>
+    <p class="challenge-lead">围绕演讲内容、学习方法与输出习惯展开的对谈环节，类似线上交流会。</p>
     <div class="challenge-list">
       {% for item in deep_dives %}
       <a href="{{ base_path }}/events/{{ '%03d' | format(item.event_number) }}" class="challenge-card">
@@ -49,7 +49,7 @@
         {% if item.youtube_url and item.youtube_timestamp %}
         <span class="challenge-video-link">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          動画を見る（{{ item.youtube_timestamp }}〜）
+          观看视频（{{ item.youtube_timestamp }}〜）
         </span>
         {% endif %}
       </a>

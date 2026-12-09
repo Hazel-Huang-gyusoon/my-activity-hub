@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}登壇者一覧 | {{ site_name }}{% endblock %}
+{% block title %}讲者列表 | {{ site_name }}{% endblock %}
 {% block nav_speakers %}active{% endblock %}
 
 {% block content %}
 <div class="container speakers-page">
   <header class="page-header">
-    <h1>登壇者一覧<span class="count-pill">{{ speakers | length }}名</span></h1>
-    <p class="page-lead">これまでに登壇いただいた方々</p>
+    <h1>讲者列表<span class="count-pill">{{ speakers | length }}名</span></h1>
+    <p class="page-lead">曾参与分享的讲者々</p>
   </header>
 
   <div class="speakers-controls">
@@ -16,9 +16,9 @@
       <input type="text" id="speakerSearch" placeholder="登壇者を検索..." class="search-input">
     </div>
     <div class="sort-buttons">
-      <button class="filter-btn active" data-sort="count">登壇回数順</button>
-      <button class="filter-btn" data-sort="latest">最新イベント順</button>
-      <button class="filter-btn" data-sort="name">名前順</button>
+      <button class="filter-btn active" data-sort="count">按登坛次数</button>
+      <button class="filter-btn" data-sort="latest">按最近活动</button>
+      <button class="filter-btn" data-sort="name">按姓名</button>
     </div>
   </div>
 
@@ -40,7 +40,7 @@
         <div class="speaker-card-info">
           <h3><a href="{{ base_path }}/speakers/{{ speaker.id }}/" class="speaker-name-link">{{ speaker.name }}</a>{% if speaker.name != speaker.id %} <span class="speaker-id">@{{ speaker.id }}</span>{% endif %}</h3>
           <div class="speaker-card-meta">
-            <span class="speaker-count">{{ speaker.talk_count }}回登壇</span>
+            <span class="speaker-count">{{ speaker.talk_count }} 次登坛</span>
             <!-- SNSはテキストリンク表示 -->
             <div class="speaker-links">
               {% if speaker.twitter %}
@@ -73,8 +73,8 @@
         {% if speaker.talks | length > 3 %}
         <details class="speaker-talks-more">
           <summary class="speaker-talks-toggle">
-            <span class="toggle-closed">他 {{ speaker.talks | length - 3 }}件の発表を見る ▾</span>
-            <span class="toggle-open">閉じる ▴</span>
+            <span class="toggle-closed">他 {{ speaker.talks | length - 3 }} 个演讲 ▾</span>
+            <span class="toggle-open">收起 ▴</span>
           </summary>
           {% for talk in speaker.talks[3:] %}
           <a href="{{ base_path }}/events/{{ '%03d' | format(talk.event_number) }}" class="speaker-talk-item">
@@ -90,7 +90,7 @@
     {% endfor %}
   </div>
   <div class="load-more-wrapper" id="speakerLoadMoreWrapper" style="display: none;">
-    <button class="btn btn-outline load-more-btn" id="speakerLoadMoreBtn">さらに読み込む</button>
+    <button class="btn btn-outline load-more-btn" id="speakerLoadMoreBtn">加载更多</button>
   </div>
 </div>
 {% endblock %}

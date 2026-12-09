@@ -11,7 +11,7 @@ ASSETS_DIR = PROJECT_ROOT / "assets"
 OUTPUT_DIR = PROJECT_ROOT / "output"
 
 # サイト設定
-SITE_NAME = "My Community"
+SITE_NAME = "My Activity Hub"
 SITE_TITLE = "My Activity Hub"
 SITE_DESCRIPTION = "国际竞赛、峰会、志愿者与打工度假活动聚合"
 

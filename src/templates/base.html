@@ -21,7 +21,7 @@
 
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
 
-  <!-- base_path はページの深さごとに build.py が渡す（. / .. / ../..） -->
+  <!-- base_path 由 build.py 按页面深度传入（. / .. / ../..） -->
   <link rel="stylesheet" href="{{ base_path }}/css/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,7 +58,7 @@
       </nav>
       <div class="header-actions">
         {% if community.community_url %}
-        <a href="{{ community.community_url }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">参加する</a>
+        <a href="{{ community.community_url }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">参加</a>
         {% endif %}
         {# 未登录时这是一条纯链接，禁用 JS 也能用；JS 加载后会替换成头像 #}
         <div id="auth-slot" class="auth-slot">
@@ -79,13 +79,13 @@
           {% if community.community_url %}
           <a href="{{ community.community_url }}" target="_blank" rel="noopener" class="btn btn-outline">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            コミュニティ
+            社群
           </a>
           {% endif %}
           {% if community.youtube_channel %}
           <a href="{{ community.youtube_channel }}?sub_confirmation=1" target="_blank" rel="noopener" class="btn btn-outline">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 16 12 10 15 10 9"/></svg>
-            チャンネル登録
+            订阅频道
           </a>
           {% endif %}
         </div>

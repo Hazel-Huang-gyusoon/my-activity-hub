@@ -10,8 +10,8 @@
 #}
 {% macro share_button(text, path='') -%}
 <a href="https://twitter.com/intent/tweet?text={{ text | urlencode }}&url={{ (site_url + path) | urlencode }}&hashtags={{ (community.hashtag | replace('#', '')) | urlencode }}"
-   target="_blank" rel="noopener" class="share-button" title="Xでシェア">
+   target="_blank" rel="noopener" class="share-button" title="分享到 X">
   <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-  <span>シェア</span>
+  <span>分享</span>
 </a>
 {%- endmacro %}
