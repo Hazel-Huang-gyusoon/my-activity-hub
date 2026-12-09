@@ -7,6 +7,7 @@
 
 import { supabase } from './supabase-client.js';
 import { INTERVIEW_PROXY_URL } from './interview-config.js';
+import { SUPABASE_ANON_KEY } from './supabase-config.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -69,11 +70,20 @@ function updateProgress() {
 
 async function callProxy() {
   if (!PROXY_URL) {
-    throw new Error(`没有可用的代理地址（当前是 ${window.location.hostname}）。本地请先运行 python local_proxy.py；线上请在 assets/js/interview-config.js 填入 Worker 地址。`);
+    throw new Error(`没有可用的代理地址（当前是 ${window.location.hostname}）。本地请先运行 python local_proxy.py；线上请在 assets/js/interview-config.js 填入函数地址。`);
   }
+  // Supabase Edge Function 默认要求 Authorization 头（缺失会返回 401）。
+  // 已登录时用用户的 access_token，未登录时退回 anon key。本地代理会忽略这个头。
+  const { data: { session } } = await supabase.auth.getSession();
+  const token = session?.access_token || SUPABASE_ANON_KEY;
+
   const res = await fetch(PROXY_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+      apikey: SUPABASE_ANON_KEY,
+    },
     body: JSON.stringify({ language, messages }),
   });
 

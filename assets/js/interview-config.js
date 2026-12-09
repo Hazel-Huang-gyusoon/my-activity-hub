@@ -19,7 +19,7 @@
  * 注意：改完要重新跑 python src/build.py 才会复制到 output/。
  */
 
-export const INTERVIEW_PROXY_URL = '';
+export const INTERVIEW_PROXY_URL = 'https://zemaxzbnwnbkaaxwuikj.supabase.co/functions/v1/hr-interview';
 
 /** 是否显式配置了代理（留空时本地会自动回退到 127.0.0.1:8787） */
 export const INTERVIEW_PROXY_READY = Boolean(INTERVIEW_PROXY_URL);
