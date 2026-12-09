@@ -22,3 +22,8 @@ data/speakerdeck_cache.json
 # OS
 .DS_Store
 Thumbs.db
+
+# 本地代理密钥（绝不提交）
+local_proxy_key.txt
+.env
+.env.local

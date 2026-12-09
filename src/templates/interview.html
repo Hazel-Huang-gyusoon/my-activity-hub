@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}HR 面试模拟 | {{ site_name }}{% endblock %}
+{% block description %}中文与英文 HR 面试模拟，结束后按四个维度评分{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="iv-wrap">
+    <header class="iv-header">
+      <h1 class="iv-title">HR 面试模拟</h1>
+      <p class="iv-sub">选择语言开始模拟面试。面试官会围绕项目经验、问题解决、团队协作、职业动机四类提问，每轮只问一个问题，结束后给出四维评分。</p>
+    </header>
+
+    <!-- 入口：未登录提示 + 语言选择 -->
+    <div id="iv-gate" class="iv-gate">
+      <div id="iv-need-login" class="iv-notice" hidden>
+        <p>面试记录需要保存到你的账号，请先登录。</p>
+        <a class="btn btn-primary" href="{{ base_path }}/login.html">去登录</a>
+      </div>
+
+      <div id="iv-start-panel" hidden>
+        <div class="iv-lang">
+          <label class="iv-lang-opt">
+            <input type="radio" name="iv-lang" value="zh" checked>
+            <span>中文面试</span>
+          </label>
+          <label class="iv-lang-opt">
+            <input type="radio" name="iv-lang" value="en">
+            <span>English Interview</span>
+          </label>
+        </div>
+        <button id="iv-start" class="btn btn-primary">开始面试</button>
+        <p id="iv-gate-hint" class="iv-hint"></p>
+      </div>
+    </div>
+
+    <!-- 对话区 -->
+    <div id="iv-chat" class="iv-chat" hidden></div>
+
+    <!-- 输入区 -->
+    <div id="iv-composer" class="iv-composer" hidden>
+      <textarea id="iv-input" rows="3" placeholder="输入你的回答…（Ctrl + Enter 发送）"></textarea>
+      <div class="iv-composer-actions">
+        <span id="iv-progress" class="iv-progress"></span>
+        <button id="iv-send" class="btn btn-primary">发送</button>
+      </div>
+    </div>
+
+    <!-- 评分报告 -->
+    <div id="iv-report" class="iv-report" hidden></div>
+  </div>
+</div>
+
+<style>
+  .iv-wrap { max-width: 780px; margin: 0 auto; padding: 32px 0 64px; }
+  .iv-title { margin: 0 0 8px; font-size: 26px; }
+  .iv-sub { margin: 0 0 24px; color: #6b7280; font-size: 14px; line-height: 1.7; }
+
+  .iv-notice {
+    padding: 20px; border: 1px solid #fde68a; border-radius: 12px;
+    background: #fffbeb; margin-bottom: 16px;
+  }
+  .iv-notice p { margin: 0 0 12px; font-size: 14px; }
+
+  .iv-lang { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .iv-lang-opt {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 18px; border: 1px solid #d1d5db; border-radius: 10px;
+    cursor: pointer; background: #fff; font-size: 14px;
+  }
+  .iv-lang-opt:has(input:checked) { border-color: #2563eb; background: #eff6ff; }
+  .iv-hint { margin: 12px 0 0; font-size: 13px; color: #b91c1c; min-height: 18px; }
+
+  .iv-chat {
+    display: flex; flex-direction: column; gap: 14px;
+    margin: 24px 0; max-height: 60vh; overflow-y: auto; padding-right: 4px;
+  }
+  .iv-msg { display: flex; }
+  .iv-msg.iv-assistant { justify-content: flex-start; }
+  .iv-msg.iv-user { justify-content: flex-end; }
+  .iv-bubble {
+    max-width: 82%; padding: 12px 16px; border-radius: 14px;
+    font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: break-word;
+  }
+  .iv-assistant .iv-bubble { background: #f3f4f6; color: #111827; border-bottom-left-radius: 4px; }
+  .iv-user .iv-bubble { background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
+  .iv-typing { color: #9ca3af; font-style: italic; }
+
+  .iv-composer { border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .iv-composer textarea {
+    width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 10px;
+    font-size: 14px; font-family: inherit; line-height: 1.6; resize: vertical;
+  }
+  .iv-composer textarea:focus { outline: 2px solid #93c5fd; border-color: #2563eb; }
+  .iv-composer-actions {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 10px; gap: 12px;
+  }
+  .iv-progress { font-size: 13px; color: #6b7280; }
+
+  .iv-report { margin-top: 32px; }
+  .iv-score-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px; margin: 16px 0;
+  }
+  .iv-score {
+    padding: 16px; border: 1px solid #e5e7eb; border-radius: 12px;
+    background: #fff; text-align: center;
+  }
+  .iv-score-num { font-size: 28px; font-weight: 700; color: #2563eb; }
+  .iv-score-num span { font-size: 13px; color: #9ca3af; font-weight: 400; }
+  .iv-score-label { display: block; margin-top: 4px; font-size: 13px; color: #6b7280; }
+  .iv-score-comment { margin: 8px 0 0; font-size: 12px; color: #6b7280; line-height: 1.6; }
+  .iv-suggestions { padding: 16px 20px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fafafa; }
+  .iv-suggestions h3 { margin: 0 0 10px; font-size: 15px; }
+  .iv-suggestions ul { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.8; color: #374151; }
+  .iv-save-state { margin-top: 12px; font-size: 13px; color: #6b7280; }
+  .iv-actions { margin-top: 20px; display: flex; gap: 10px; }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ base_path }}/js/interview.js"></script>
+{% endblock %}

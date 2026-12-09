@@ -803,7 +803,13 @@ def build_site(strict: bool = False):
     html = tpl.render(**common_ctx)
     (OUTPUT_DIR / "login.html").write_text(html, encoding="utf-8")
 
-    # 8. アセットをコピー
+    # 8. 面试模拟页面
+    print("  📄 interview.html")
+    tpl = env.get_template("interview.html")
+    html = tpl.render(**common_ctx)
+    (OUTPUT_DIR / "interview.html").write_text(html, encoding="utf-8")
+
+    # 9. アセットをコピー
     # 必ずページ生成の最後に置くこと。build_site() の冒頭で output/ を
     # 全削除しているため、ここより前にコピーすると消える。
     print("  📁 アセットをコピー中...")
