@@ -27,6 +27,8 @@ const input = $('iv-input');
 const sendBtn = $('iv-send');
 const progress = $('iv-progress');
 const report = $('iv-report');
+const creditsEl = $('iv-credits');
+const buyEl = $('iv-buy');
 
 const MAX_TURNS = 8;
 
@@ -249,6 +251,70 @@ async function saveRecord(feedback) {
   if (error) console.error('[interview] 保存失败', error);
 }
 
+/* ---------------- 面试次数 ---------------- */
+
+let credits = null;
+
+function renderCredits() {
+  if (!creditsEl) return;
+  if (credits === null) {
+    creditsEl.textContent = '';
+    creditsEl.hidden = true;
+    return;
+  }
+  // -1 = 管理员，不限次数
+  if (credits < 0) {
+    creditsEl.hidden = false;
+    creditsEl.textContent = '管理员账号 · 不限次数';
+    creditsEl.classList.remove('iv-credits-empty');
+    if (buyEl) buyEl.hidden = true;
+    const startBtn = $('iv-start');
+    if (startBtn) startBtn.disabled = false;
+    return;
+  }
+
+  creditsEl.hidden = false;
+  creditsEl.textContent = credits > 0
+    ? `剩余面试次数：${credits} 次（每次面试消耗 1 次）`
+    : '剩余面试次数：0 次';
+  creditsEl.classList.toggle('iv-credits-empty', credits <= 0);
+
+  if (buyEl) buyEl.hidden = credits > 0;
+  const startBtn = $('iv-start');
+  if (startBtn) startBtn.disabled = credits <= 0;
+}
+
+async function loadCredits() {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.user) return;
+  const { data, error } = await supabase
+    .from('entitlements')
+    .select('interview_credits')
+    .eq('user_id', session.user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error('[interview] 读取次数失败', error);
+    return;
+  }
+  credits = data ? data.interview_credits : 0;
+  renderCredits();
+}
+
+/** 扣 1 次；成功返回剩余次数，失败抛错 */
+async function consumeCredit() {
+  const { data, error } = await supabase.rpc('consume_interview_credit');
+  if (error) {
+    if (String(error.message).includes('NO_CREDITS')) {
+      throw new Error('NO_CREDITS');
+    }
+    throw error;
+  }
+  credits = data;
+  renderCredits();
+  return data;
+}
+
 /* ---------------- 主流程 ---------------- */
 
 async function send(text) {
@@ -292,6 +358,22 @@ async function send(text) {
 }
 
 async function startInterview() {
+  gateHint.textContent = '';
+
+  // 先扣次数，再调模型——避免扣费失败但已经消耗了 API 额度
+  try {
+    await consumeCredit();
+  } catch (err) {
+    if (String(err.message).includes('NO_CREDITS')) {
+      if (buyEl) buyEl.hidden = false;
+      gateHint.textContent = '面试次数已用完，请先开通。';
+    } else {
+      gateHint.textContent = '扣减次数失败：' + (err?.message || err);
+      console.error('[interview] 扣减失败', err);
+    }
+    return;
+  }
+
   const picked = document.querySelector('input[name="iv-lang"]:checked');
   language = picked ? picked.value : 'zh';
   messages = [{
@@ -340,6 +422,7 @@ async function init() {
     gateHint.textContent = `未检测到代理地址。本地请先运行 python local_proxy.py（默认 127.0.0.1:8787）`;
   }
 
+  await loadCredits();
   $('iv-start').addEventListener('click', startInterview);
 
   input.addEventListener('keydown', (e) => {

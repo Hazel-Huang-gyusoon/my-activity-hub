@@ -19,6 +19,7 @@
       </div>
 
       <div id="iv-start-panel" hidden>
+        <p id="iv-credits" class="iv-credits"></p>
         <div class="iv-lang">
           <label class="iv-lang-opt">
             <input type="radio" name="iv-lang" value="zh" checked>
@@ -31,6 +32,12 @@
         </div>
         <button id="iv-start" class="btn btn-primary">开始面试</button>
         <p id="iv-gate-hint" class="iv-hint"></p>
+
+        <div id="iv-buy" class="iv-buy" hidden>
+          <p class="iv-buy-title">免费次数已用完</p>
+          <p class="iv-buy-desc">每次面试消耗 1 次。联系管理员开通，或等待在线购买上线。</p>
+          <a class="btn btn-primary" href="mailto:2897295558@qq.com?subject=购买面试次数">联系开通</a>
+        </div>
       </div>
     </div>
 
@@ -70,6 +77,20 @@
   }
   .iv-lang-opt:has(input:checked) { border-color: #2563eb; background: #eff6ff; }
   .iv-hint { margin: 12px 0 0; font-size: 13px; color: #b91c1c; min-height: 18px; }
+
+  .iv-credits {
+    margin: 0 0 14px; padding: 10px 14px; border-radius: 10px;
+    background: #f0f9ff; border: 1px solid #bae6fd;
+    font-size: 13px; color: #0c4a6e;
+  }
+  .iv-credits.iv-credits-empty { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+
+  .iv-buy {
+    margin-top: 20px; padding: 18px; border-radius: 12px;
+    border: 1px solid #fde68a; background: #fffbeb;
+  }
+  .iv-buy-title { margin: 0 0 6px; font-weight: 600; font-size: 14px; }
+  .iv-buy-desc { margin: 0 0 12px; font-size: 13px; color: #6b7280; line-height: 1.6; }
 
   .iv-chat {
     display: flex; flex-direction: column; gap: 14px;
